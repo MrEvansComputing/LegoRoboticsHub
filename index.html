@@ -937,8 +937,8 @@ academyRefreshStage=function(){baseRefresh();if(!current||current.phase!=='theor
 function stageHint(d,stage){return ({1:'Use paired drive movement. Add a forwards block and edit its distance. For a reverse journey, subtract the backward distance to calculate the endpoint.',2:'Track both numbers: add all move lengths for travel; subtract reverse moves for the final position.',3:'North is up; right from north is east. Plan each straight section before adding the turn.',4:'Put a speed-setting block before each move. Read the recorded time for each leg in the test results.',5:'Sensor blocks write readings to the What happened log. A reading does not move the robot.',6:'A decision automatically adds an end block. Put the green action inside IF; use otherwise for the stopped/default branch. Add a nested colour decision for red versus unknown lights.',7:'Adding repeat creates its end block. Put both motor directions between the repeat and end-repeat blocks.',8:'Put a distance IF inside repeat: near means stop, otherwise move. Use enough repeats and add a final stop.',9:'Use the blue single-motor blocks. Return direction should match the amount of the outward movement.',10:'A fair repeated test uses the same small forwards-and-backwards motor cycle in each repeat.',11:'Use outward drive, arm action at the collection point, then return drive. Signal after the return.',12:'Put IF colour black inside repeat. Stop in the true branch; otherwise move 5 cm. Put a final stop after end repeat.'})[d.week];}
 const baseInvalidate=labInvalidate;
 labInvalidate=function(message){baseInvalidate(message);studioStatus('○ Not checked · Run the current code to test this challenge.');document.querySelectorAll('.mission-checklist li').forEach(li=>{li.className='criterion-pending';const icon=li.querySelector('span');if(icon)icon.textContent='□';});persistCode();};
-let suppressCodeSave=false;
-function persistCode(){if(suppressCodeSave||current?.phase!=='theory')return;try{const key='roboticsCode_'+current.id+'_'+academyChallengeStage;localStorage.setItem(key,JSON.stringify(labCode));}catch(e){}}
+let suppressCodeSave=false,codeWorkspaceReady=false;
+function persistCode(){if(!codeWorkspaceReady||suppressCodeSave||current?.phase!=='theory')return;try{const key='roboticsCode_'+current.id+'_'+academyChallengeStage;localStorage.setItem(key,JSON.stringify(labCode));}catch(e){}}
 const baseDraw=labDraw;
 labDraw=function(){baseDraw();persistCode();};
 const baseSwitch=academySwitchStage;
@@ -986,7 +986,7 @@ window.renderLesson=function(id){suppressCodeSave=true;let result;try{result=bas
 // Restore code only after the lesson and stage have been fully rendered.
 const baseOpen=academyOpen;
 academySaveWorkspace=function(){}; // Per-stage browser saves replace the old single-stage cache.
-academyOpen=function(route,history=true){persistCode();const r=baseOpen(route,history);if(current?.phase==='theory')restoreCode();return r;};
+academyOpen=function(route,history=true){persistCode();const r=baseOpen(route,history);if(current?.phase==='theory')restoreCode();codeWorkspaceReady=true;return r;};
 academyOpen(academyRoute(),false);
 
 </script>
@@ -1047,7 +1047,7 @@ window.renderLesson=function(id){const result=researchBaseRender.apply(this,argu
  const final=wb.querySelector('.academy-final-check'),cert=document.getElementById('certBox'),backups=wb.querySelector('#exportProgress').closest('.online-actions');
  // Remove duplicate lesson introductions and old workbook/checklist panels.
  const lessonNav=main.querySelector('.lesson-page-nav');
- const head=document.createElement('header');head.className='flow-head';head.innerHTML=`<span class="tag">WEEK ${d.week} · THEORY → PRACTICAL</span><h1>${esc(wk.focus)}</h1><p>Investigate the parts and ideas you will use with <strong>${esc(d.model)}</strong>.</p><div class="flow-destination"><strong>Your goal in Lesson ${d.week}B</strong><p>${esc(d.buildTask)}</p></div>`;
+ const head=document.createElement('div');head.className='flow-head';head.innerHTML=`<span class="tag">WEEK ${d.week} · THEORY → PRACTICAL</span><h1>${esc(wk.focus)}</h1><p>Investigate the parts and ideas you will use with <strong>${esc(d.model)}</strong>.</p><div class="flow-destination"><strong>Your goal in Lesson ${d.week}B</strong><p>${esc(d.buildTask)}</p></div>`;
  const route=document.createElement('nav');route.id='flowRoute';route.className='flow-route';route.setAttribute('aria-label','Four learning stages');route.innerHTML=flowNames.map((name,i)=>`<button type="button" data-flow-step="${i+1}"><span class="flow-number">${i+1}</span><span>${name}<small data-flow-count="${i+1}"></small></span></button>`).join('');route.querySelectorAll('button').forEach(b=>b.onclick=()=>flowShow(+b.dataset.flowStep));
  const panels=flowNames.map((_,i)=>{const p=document.createElement('section');p.className='flow-panel';p.dataset.flowPanel=i+1;p.hidden=i!==0;return p;});
  panels[0].innerHTML=`<div class="flow-stage-title"><span>STEP 1 OF 4</span><h2>Research the parts. Write up your findings.</h2><p>Use the questions to guide your research. Read a source, make sense of it, then type a short explanation of your own. Each answer should help you with ${esc(d.model)}.</p></div><details class="research-library"><summary>Official LEGO model instructions and research guidance</summary>${modelResources(d)}<p>Use sources to understand how a component works, not just to name it. Connect your explanation to the practical goal. Your teacher will review the quality of your findings; the site only checks that writing and a source are recorded.</p></details>`;
@@ -1077,6 +1077,8 @@ window.renderContents=function(){const result=researchBaseContents.apply(this,ar
  main.querySelectorAll('section').forEach(s=>{if(!s.contains(welcome))s.remove();});
  document.getElementById('heroDescription').textContent='Choose a week. Research the parts in Lesson A, practise and plan, then apply your findings to the real robot in Lesson B.';
  return result;};
+const flowBaseAssessment=labShowAssessment;
+labShowAssessment=function(){flowBaseAssessment();if(academyChallengeStage===3&&labOutcome?.passed){const next=document.querySelector('#labAssessment button');if(next){next.textContent='Continue to your build plan →';next.onclick=()=>flowShow(4);}}};
 academyOpen(academyRoute(),false);
 
 </script></body></html>
