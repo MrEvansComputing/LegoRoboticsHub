@@ -1039,6 +1039,12 @@ window.renderLesson=function(id){const result=researchBaseRender.apply(this,argu
  if(d.phase!=='theory'){
   const r=researchRecord(d.week+'A'),log=document.getElementById('practicalEvidence');
   if(log){const notes=document.createElement('details');notes.className='research-carry';notes.innerHTML='<summary>Your research and build plan from '+d.week+'A</summary>'+[1,2,3,4,7].map(n=>'<article><h4>'+esc(n<=3?RESEARCH_WEEKS[d.week-1].parts[n-1][0]:n===4?'Your practical test':'How you will use your findings')+'</h4><p class="student-findings">'+esc(r.answers[n]||'No notes recorded yet. Return to the theory lesson to write these.')+'</p>'+(n<=3&&r.sources[n]?'<p class="source-help">Source: '+esc(r.sources[n])+'</p>':'')+'</article>').join('');log.querySelector('h3').before(notes);}
+  const nav=main.querySelector('.lesson-page-nav'),done=document.getElementById('done')?.closest('.counter');
+  const head=document.createElement('div');head.className='flow-head';head.innerHTML=`<span class="tag">WEEK ${d.week} · PRACTICAL BUILD</span><h1>${esc(d.model)}</h1><div class="flow-destination"><strong>Your practical goal</strong><p>${esc(d.buildTask)}</p></div>`;
+  const build=document.createElement('section');build.className='panel practical-build-route';build.innerHTML=`<h2>1 · Build and check the model</h2>${modelResources(d)}<p>Check the cables and actual motor/sensor ports. Swap builder and coder roles so both partners can explain the model.</p><h2>2 · Apply your research and code</h2><p>${esc(d.codePlan)}</p><p class="help">${esc(d.buildTip)}</p><p>Open your saved research and build plan below. Adapt the code in the SPIKE app, checking the real ports and calibrated settings.</p>`;
+  if(log){log.querySelector('h2').textContent='3 · Test, record and improve';log.querySelector(':scope > p')?.remove();}
+  const finish=document.createElement('div');finish.className='flow-controls';finish.innerHTML=`<p>Show your program and test evidence to your teacher, then save your record and tidy the equipment.</p><div><button type="button" onclick="show('${d.week}A')">← Research and rehearsal</button><button type="button" onclick="home()">Back to weekly contents</button></div>`;if(done)finish.prepend(done);
+  main.replaceChildren(nav,head,build,...(log?[log]:[]),finish);
   return result;
  }
  const wk=RESEARCH_WEEKS[d.week-1],wb=document.getElementById('onlineWorkbook'),interactive=document.getElementById('academyExtension');
