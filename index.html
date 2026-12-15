@@ -2748,6 +2748,7 @@ window.academyUpdateFlow=function(id){directBaseFlowUpdate(id);const next=docume
 const directBaseRender=window.renderLesson;
 window.renderLesson=function(id){const result=directBaseRender.apply(this,arguments),d=lessons.find(x=>x.id===id);if(!d)return result;
  if(d.phase==='theory'){
+  document.querySelector('.flow-head .flow-destination')?.remove();
   const plan=document.querySelector('[data-flow-panel="4"]'),certificate=plan?.querySelector('.certificate-fold');
   if(certificate)document.querySelector('[data-flow-panel="3"]').append(certificate);
   plan?.remove();document.querySelector('[data-flow-step="4"]')?.remove();document.getElementById('flowRoute').setAttribute('aria-label','Three learning stages');
